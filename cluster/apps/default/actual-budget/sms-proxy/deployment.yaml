@@ -49,10 +49,10 @@ spec:
           resources:
             requests:
               cpu: 10m
-              memory: 512Mi
+              memory: 300Mi
             limits:
               cpu: 300m
-              memory: 512Mi
+              memory: 300Mi
       volumes:
         - name: config-volume
           configMap:
