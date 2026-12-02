@@ -1,0 +1,107 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: jellyfin
+  namespace: default
+spec:
+  interval: 5m
+  chart:
+    spec:
+      # renovate: registryUrl=https://jellyfin.github.io/jellyfin-helm
+      chart: jellyfin
+      version: 3.7.0
+      sourceRef:
+        kind: HelmRepository
+        name: jellyfin-charts
+        namespace: flux-system
+      interval: 5m
+  dependsOn:
+    - name: longhorn
+      namespace: longhorn-system
+  values:
+    image:
+      repository: docker.io/jellyfin/jellyfin
+      tag: "12.4"
+
+    # The Longhorn config volume is ReadWriteOnce, so the old pod must stop first.
+    deploymentStrategy:
+      type: Recreate
+
+    jellyfin:
+      env:
+        - name: TZ
+          value: Africa/Cairo
+
+    # Run as a regular user. The Intel device plugin gives the pod the GPU,
+    # so no privileged mode or hostPath is needed.
+    podSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 1000
+      fsGroup: 1000
+      fsGroupChangePolicy: OnRootMismatch
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+
+    resources:
+      requests:
+        gpu.intel.com/i915: "1"
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        gpu.intel.com/i915: "1"
+        memory: 3Gi
+
+    # Schedule only on amd64 nodes with an Intel GPU, like Plex.
+    nodeSelector:
+      intel.feature.node.kubernetes.io/gpu: "true"
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: kubernetes.io/arch
+                  operator: NotIn
+                  values:
+                    - arm64
+
+    # Long proxy timeouts keep the SyncPlay websocket and long streams open.
+    ingress:
+      enabled: true
+      className: external
+      annotations:
+        external-dns/is-public: "true"
+        external-dns.kubernetes.io/target: "ipv4.${SECRET_DOMAIN}"
+        nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+        nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+        nginx.ingress.kubernetes.io/proxy-body-size: "0"
+      hosts:
+        - host: "jellyfin.${SECRET_DOMAIN}"
+          paths:
+            - path: /
+              pathType: Prefix
+      tls:
+        - hosts:
+            - "jellyfin.${SECRET_DOMAIN}"
+
+    persistence:
+      config:
+        enabled: true
+        existingClaim: jellyfin-config-pvc
+      # Media comes from the shared NFS volume below, not a chart-made PVC.
+      media:
+        enabled: false
+      # A disabled cache becomes an emptyDir at /cache, which also holds transcodes.
+      cache:
+        enabled: false
+
+    volumes:
+      - name: nfs-big-media
+        persistentVolumeClaim:
+          claimName: nfs-big-media-pvc
+    volumeMounts:
+      - name: nfs-big-media
+        mountPath: /nfs-big-media-pvc
+        readOnly: true
