@@ -45,15 +45,13 @@ spec:
       persistence:
         existingClaim: seerr-config-pvc
 
-    # Only the oauth2-proxy allowlist can open the web UI.
-    # Jellyfin users request through the Jellyfin Enhanced plugin,
-    # which calls the internal service and skips this ingress.
+    # No oauth2-proxy here: apps such as Plezy call Seerr directly and cannot
+    # pass a browser login. Seerr's own Jellyfin login protects it, like Jellyfin.
+    # Server plugins (Jellyfin Enhanced, Moonbase) use the internal service instead.
     ingress:
       enabled: true
       ingressClassName: external
       annotations:
-        nginx.ingress.kubernetes.io/auth-url: "http://oauth2-proxy.networking.svc.cluster.local/oauth2/auth"
-        nginx.ingress.kubernetes.io/auth-signin: "https://auth.${SECRET_DOMAIN}/oauth2/sign_in"
         external-dns/is-public: "true"
         external-dns.kubernetes.io/target: "ipv4.${SECRET_DOMAIN}"
       hosts:
