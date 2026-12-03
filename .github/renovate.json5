@@ -13,6 +13,8 @@
     managerFilePatterns: [
       '/^cluster\\/apps\\/securo\\/securo\\/securo-helm-release\\.yaml$/',
       '/^cluster\\/base\\/flux-system-extras\\/oci-repositories\\/securo-charts\\.yaml$/',
+      '/^cluster\\/apps\\/default\\/seerr\\/seerr-helm-release\\.yaml$/',
+      '/^cluster\\/base\\/flux-system-extras\\/oci-repositories\\/seerr-charts\\.yaml$/',
     ],
   },
   'helm-values': {
