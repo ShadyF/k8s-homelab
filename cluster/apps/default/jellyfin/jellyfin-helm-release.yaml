@@ -101,7 +101,10 @@ spec:
       - name: nfs-big-media
         persistentVolumeClaim:
           claimName: nfs-big-media-pvc
+    # Mount only the media folder, writable, so Jellyfin can delete items.
+    # The NFS server maps every user to root, so a wider mount would also
+    # let Jellyfin change the torrents and Longhorn backups.
     volumeMounts:
       - name: nfs-big-media
-        mountPath: /nfs-big-media-pvc
-        readOnly: true
+        mountPath: /nfs-big-media-pvc/media
+        subPath: media
