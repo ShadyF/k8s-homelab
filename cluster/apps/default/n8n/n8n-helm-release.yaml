@@ -28,7 +28,7 @@ spec:
     image:
       repository: n8nio/n8n
       pullPolicy: IfNotPresent
-      tag: 3.5.3
+      tag: 3.5.4
 
     deploymentStrategy:
       type: "Recreate"
