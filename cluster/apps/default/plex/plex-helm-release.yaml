@@ -45,7 +45,7 @@ spec:
           main:
             image:
               repository: linuxserver/plex
-              tag: 1.43.6.11212-fa660d0cd-ls336
+              tag: 1.43.6.11212-fa660d0cd-ls337
               pullPolicy: IfNotPresent
             env:
               TZ: Africa/Cairo
