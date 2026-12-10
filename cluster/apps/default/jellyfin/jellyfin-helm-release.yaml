@@ -54,7 +54,7 @@ spec:
         gpu.intel.com/i915: "1"
         memory: 3Gi
 
-    # Schedule only on amd64 nodes with an Intel GPU, like Plex.
+    # Schedule only on amd64 nodes with an Intel GPU.
     nodeSelector:
       intel.feature.node.kubernetes.io/gpu: "true"
     affinity:

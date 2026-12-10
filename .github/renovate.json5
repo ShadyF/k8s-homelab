@@ -300,7 +300,6 @@
       ],
       versioning: 'loose',
       matchPackageNames: [
-        'linuxserver/plex',
         'syncthing/syncthing',
       ],
     },

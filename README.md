@@ -69,7 +69,7 @@ _Note: Flux always syncs these directories in the above order. (base -> crds -> 
 List of applications running on the cluster:
 
 #### Media Management
-- [Plex](https://www.plex.tv/): Home media solution. Like a selfhosted version of Netflix.
+
 - [qBittorrent](https://www.qbittorrent.org/): Torrent Client.
 - [Flood](https://github.com/jesec/flood): Modern UI for qBittorrent.
 - [Sonarr](https://sonarr.tv/): TV show management and automation.
