@@ -23,7 +23,6 @@ spec:
         orychamber.home.arpa/binary-settings-revision: "3"
     spec:
       automountServiceAccountToken: false
-      runtimeClassName: nvidia
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -32,7 +31,6 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       nodeSelector:
         kubernetes.io/arch: amd64
-        kubernetes.io/hostname: k8-w5
       # Preserve the workspace while allowing both application processes to shut down cleanly.
       terminationGracePeriodSeconds: 60
       initContainers:
@@ -105,9 +103,6 @@ spec:
             - $(OPENCHAMBER_HOST)
             - --foreground
           env:
-            # Provide compute and headless graphics libraries to managed tool processes.
-            - name: NVIDIA_DRIVER_CAPABILITIES
-              value: compute,utility,graphics
             - name: OPENCODE_PORT
               value: "4096"
             - name: OPENCHAMBER_OPENCODE_HOSTNAME
@@ -175,15 +170,13 @@ spec:
             capabilities:
               drop:
                 - ALL
-          # Preserve the combined UI and OpenCode resource budget.
+          # Match the combined OpenChamber and OpenCode budget of the opencode Deployment.
           resources:
             requests:
               cpu: 1250m
-              memory: 4596Mi
-              nvidia.com/gpu: 1
+              memory: 3Gi
             limits:
-              memory: 7918Mi
-              nvidia.com/gpu: 1
+              memory: 7Gi
           volumeMounts:
             - name: orychamber-data
               mountPath: /home/codespace

@@ -29,6 +29,11 @@ spec:
     fullnameOverride: alloy
     controller:
       type: daemonset
+      # Collect logs from the tainted GPU node too.
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
 
     alloy:
       configMap:

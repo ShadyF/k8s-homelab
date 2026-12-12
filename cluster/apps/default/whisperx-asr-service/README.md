@@ -3,8 +3,10 @@
 > **Alpha / private-lab service.** This is an internal-only deployment for this
 > cluster, not a hardened or multi-tenant transcription service.
 
-`whisperx-asr-service` runs one CUDA-backed WhisperX API pod on `k8-w5`. That
-node has an NVIDIA GTX 1660 SUPER with 6 GiB VRAM. It uses the normal image,
+`whisperx-asr-service` runs one CUDA-backed WhisperX API pod on `k8-gpu`, a
+privileged LXC container on the Proxmox host `pve`. That node has an NVIDIA
+GTX 1660 SUPER with 6 GiB VRAM. It carries the `nvidia.com/gpu:NoSchedule`
+taint, which this pod tolerates. It uses the normal image,
 not a Blackwell image: the GTX 1660 SUPER is a Turing-generation GPU and does
 not support the Blackwell-specific CUDA target.
 
@@ -75,8 +77,11 @@ are part of pre-deployment verification.
 - The request and limit for `nvidia.com/gpu` are both exactly `1`, as required
   for Kubernetes GPU scheduling. The existing cluster-wide time-slicing
   configuration is intentionally unchanged.
-- A 30 GiB Longhorn RWO PVC persists `/.cache` for Hugging Face and model
-  downloads. `/tmp` is a bounded 1 GiB `emptyDir` so uploads and temporary
+- A 30 GiB `local-path` PVC, `whisperx-asr-service-model-cache`, persists
+  `/.cache` for Hugging Face and model downloads on the `k8-gpu` disk. Longhorn
+  cannot attach volumes inside an LXC container, because `iscsid` does not work
+  there. The cache has no replica; if it is lost, the service downloads and
+  converts the models again on the next start. `/tmp` is a bounded 1 GiB `emptyDir` so uploads and temporary
   files can work while the container root filesystem stays read-only.
 - Models remain loaded for 900 seconds (15 minutes) and the eviction loop
   runs every 60 seconds. Expect a cold load after eviction or a restart;
@@ -102,14 +107,9 @@ a storage change without deleting data or using another PVC. The release
 Dockerfile defaults to root; preserve the existing security settings and check
 the actual runtime user after deployment.
 
-Read-only inspection on 2026-11-11 confirmed the GTX 1660 SUPER and writable
-cache access as UID 0. The 30 GiB cache had about 6.5 GiB free. This is several
-GB of headroom, but does not establish peak preparation-space requirements.
-The node had 8 CPU and approximately 30.3 GiB allocatable RAM; observed usage
-was 1.475 CPU and 13,988 MiB RAM. Scheduled requests consumed 78% of CPU and
-76% of RAM, including this service. Limits are overcommitted, so current idle
-capacity is not guaranteed during concurrent load. Preserve the existing
-2 CPU / 8 GiB requests and 6 CPU / 10 GiB limits pending actual startup evidence.
+`k8-gpu` has 4 CPU cores and a 10 GiB memory limit, sized for this service's
+2 CPU / 8 GiB requests and 6 CPU / 10 GiB limits. Preserve these values pending
+actual startup evidence.
 
 Initial preparation needs DNS and HTTPS access to Hugging Face and its download
 hosts, plus GitHub/Torch Hub for Silero. Existing cache contents alone do not
@@ -184,7 +184,7 @@ kubectl -n default logs -l app.kubernetes.io/instance=whisperx-asr-service --all
 kubectl -n default get svc,servicemonitor whisperx-asr-service
 ```
 
-For `Pending`, confirm `k8-w5` has an available time-sliced GPU slot and that
+For `Pending`, confirm `k8-gpu` is `Ready`, has an available time-sliced GPU slot, and that
 the pod requests `nvidia.com/gpu: 1`. For startup probe failures, inspect logs
 for image pulls, Hugging Face gated-model acceptance, token errors, download
 failures, or model-load errors. For CUDA OOMs, check the other time-sliced GPU
@@ -221,8 +221,10 @@ value in this HelmRelease; retain the existing encrypted Secret unchanged.
    empty, and the previous environment and timeout settings are restored. After explicit approval,
    submit the rollback through the normal GitOps review and deployment process.
 
-Keep PVC `whisperx-asr-service-cache` and its contents throughout rollback.
-Do not delete cache entries or repurpose another PVC. Image-only rollback leaves
+The saved HelmRelease predates the move to `k8-gpu`. Before restoring it, keep
+the current `nodeSelector`, `tolerations`, and `existingClaim:
+whisperx-asr-service-model-cache`, because the old Longhorn cache cannot attach
+on `k8-gpu`. Do not delete cache entries. Image-only rollback leaves
 startup preloading enabled and is not sufficient. The previous candidate tag is
 mutable: record the live imageID before deployment if exact binary rollback is
 required; restoring the tag alone cannot guarantee identical image contents.

@@ -25,9 +25,6 @@ spec:
     cleanupOnFail: true
     remediation:
       retries: 3
-  dependsOn:
-    - name: longhorn
-      namespace: longhorn-system
   # Allow 25 minutes for rollout progress, including cold image pulls and init work.
   postRenderers:
     - kustomize:
@@ -42,13 +39,19 @@ spec:
                 path: /spec/progressDeadlineSeconds
                 value: 1500
   values:
-    # Keep the model cache on its own persistent Longhorn volume.
+    # Run on the dedicated GPU node and keep the model cache on its local disk.
     controllers:
       main:
         replicas: 1
         strategy: Recreate
         pod:
           runtimeClassName: nvidia
+          nodeSelector:
+            kubernetes.io/hostname: k8-gpu
+          tolerations:
+            - key: nvidia.com/gpu
+              operator: Exists
+              effect: NoSchedule
           securityContext:
             seccompProfile:
               type: RuntimeDefault
@@ -196,7 +199,7 @@ spec:
       cache:
         enabled: true
         type: persistentVolumeClaim
-        existingClaim: whisperx-asr-service-cache
+        existingClaim: whisperx-asr-service-model-cache
         globalMounts:
           - path: /.cache
       tmp:

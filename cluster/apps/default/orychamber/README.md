@@ -11,8 +11,8 @@ its own names, storage, services, and public host:
 ## Architecture
 
 The Deployment runs a bootstrap init container, an `openchamber` application
-container, and an `opencode-logs` log follower, with `Recreate` strategy on the
-amd64 GPU node `k8-w5`.
+container, and an `opencode-logs` log follower, with `Recreate` strategy on any
+amd64 node. It has no GPU allocation.
 OpenChamber manages OpenCode as a child process in the same container.
 Bootstrap independently installs the `@opencode/cli` and `@openchamber/web`
 executable packages at the versions pinned in the Deployment and updated together
@@ -52,34 +52,6 @@ than localhost.
 
 Provider and model authentication are intentionally not preconfigured here.
 Configure the required provider credentials and model settings after launch.
-
-## GPU access
-
-The Pod uses the `nvidia` runtime class. The `openchamber` container requests
-one `nvidia.com/gpu` time-sharing slot and enables the `compute,utility,graphics`
-driver capabilities for compute and headless graphics. Blender jobs launched by
-OpenCode run in this container; the bootstrap and log containers have no GPU
-allocation.
-
-The node has one NVIDIA GeForce GTX 1660 SUPER with 6 GiB VRAM, shared with
-WhisperX. Time-sliced scheduling provides no VRAM or performance isolation, so
-concurrent workloads can exhaust GPU memory or slow each other down.
-
-This configuration provides GPU devices and driver libraries. It does not install
-Blender or the CUDA toolkit. After Flux deploys the manifest, use an account with
-Pod exec permission to check device access and the installed Blender version:
-
-```sh
-# Check GPU visibility in the container that runs tool jobs.
-kubectl -n default exec deployment/orychamber -c openchamber -- nvidia-smi -L
-
-# Check the Blender version if Blender is installed.
-kubectl -n default exec deployment/orychamber -c openchamber -- blender --version
-```
-
-Then enumerate Cycles GPU devices in that Blender version and run a small GPU
-render. Confirm that it uses the allocated GPU without falling back to CPU
-rendering before relying on GPU acceleration.
 
 ## Secret provisioning
 
@@ -133,7 +105,7 @@ kubectl -n default logs deployment/orychamber -c opencode-logs
 kubectl -n default describe pod -l app.kubernetes.io/name=orychamber
 ```
 
-After rollout, verify existing sessions, a new tool call, GPU access, and recovery
+After rollout, verify existing sessions, a new tool call, and recovery
 after a restart. Back up persistent state before rollout. To roll back, restore
 the Deployment and bootstrap ConfigMap together; retain both PVCs.
 

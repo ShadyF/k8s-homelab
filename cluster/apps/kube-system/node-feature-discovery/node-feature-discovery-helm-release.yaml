@@ -29,6 +29,11 @@ spec:
     master:
       replicaCount: 1
     worker:
+      # Run on the tainted GPU node so the NVIDIA device plugin gets its PCI label.
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
       config:
         core:
           labelSources: ["pci", "system", "usb"]

@@ -1,12 +1,13 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: whisperx-asr-service-cache
+  name: whisperx-asr-service-model-cache
   namespace: default
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: longhorn
+  # The GPU node is an LXC container, which cannot attach Longhorn volumes.
+  storageClassName: local-path
   resources:
     requests:
       storage: 30Gi
