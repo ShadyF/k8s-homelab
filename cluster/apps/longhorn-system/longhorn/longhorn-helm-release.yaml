@@ -52,6 +52,8 @@ spec:
       storageMinimalAvailablePercentage: 10
       storageOverProvisioningPercentage: 100
       storageReservedPercentageForDefaultDisk: 30
+      # Limits rebuild I/O so one source node is not saturated after mass reboots
+      concurrentReplicaRebuildPerNodeLimit: 1
       # Prevents pods from being rescheduled on healthy nodes
       nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
       # Allows kured to be able to work with longhorn
