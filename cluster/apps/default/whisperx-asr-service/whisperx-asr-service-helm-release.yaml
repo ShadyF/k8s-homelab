@@ -91,6 +91,10 @@ spec:
               ALIGN_DEVICE: "cpu"
               PRELOAD_MODEL: "mohammedaly22/whisper-large-v3-turbo-egyptian-code-switching"
               MAX_FILE_SIZE_MB: "400"
+              # Bound audio held in memory under the 4 GiB limit: reject files over
+              # 45 minutes and queue requests whose combined audio would exceed it.
+              MAX_AUDIO_SECONDS: "2700"
+              MAX_INFLIGHT_AUDIO_SECONDS: "2700"
               MODEL_KEEP_ALIVE_SECONDS: "900"
               MODEL_EVICTION_INTERVAL_SECONDS: "60"
               DIARIZE_CLUSTERING_THRESHOLD: "0.5"
@@ -132,14 +136,15 @@ spec:
                   timeoutSeconds: 5
                   failureThreshold: 3
               liveness: *healthProbe
+            # Warm-cache transcription peaked at 3.4 GiB (33 min audio with diarization).
             resources:
               requests:
                 cpu: "2"
-                memory: 8Gi
+                memory: 4Gi
                 nvidia.com/gpu: 1
               limits:
                 cpu: "6"
-                memory: 10Gi
+                memory: 4Gi
                 nvidia.com/gpu: 1
         # Populate NLTK resources on the PVC before the read-only application starts.
         initContainers:

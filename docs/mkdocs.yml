@@ -110,6 +110,7 @@ nav:
   #      - Adding SOPS support to Flux: 'cluster_setup/adding_sops_support_to_flux.md'
   - Runbooks:
       - Raspberry Pi USB SSD boot: 'runbooks/raspberry_pi_usb_ssd_boot.md'
+      - GPU node on Proxmox (LXC): 'runbooks/proxmox_gpu_lxc_node.md'
   - Apps: 'apps/oauth2-proxy.md'
   - Miscellaneous:
       - Restrict Port Forwarding to only allow Cloudflare IPs using OpenWRT: 'miscellaneous/cloudflare_port_forwarding_openwrt.md'

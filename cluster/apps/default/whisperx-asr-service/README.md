@@ -56,9 +56,21 @@ uncached startup downloads pinned original weights and converts them once on CPU
 then subsequent starts reuse valid
 completed conversions from the persistent cache. This needs several GB free
 for source weights, staging, and output, not just the approximately 819 MB
-converted artifact. CPU/RAM requirements and first-load duration have not been
-measured. The retained main-container requests are 2 CPU / 8 GiB RAM and limits
-are 6 CPU / 10 GiB RAM; these are not validated conversion sizing.
+converted artifact.
+
+The main container requests 2 CPU and 4 GiB RAM, with limits of 6 CPU and
+4 GiB RAM. Measured container memory on `k8-gpu` (cgroup, 2026-12-12):
+
+| Workload | Peak memory |
+|---|---|
+| Uncached startup: model download and CPU conversion | 5.3 GiB |
+| Cached startup and idle with the model loaded | 2.3 GiB |
+| 33 min of speech with diarization | 3.4 GiB |
+
+An uncached startup needs more than the 4 GiB limit and is OOM-killed. This
+happens only when the model cache is empty, for example after `k8-gpu` is rebuilt.
+In that case, raise the limit to 6 GiB for the first start, then lower it again.
+Audio longer than 33 minutes was not measured and can also exceed 4 GiB.
 
 Silero also downloads into the persisted Torch Hub cache at `/.cache/torch`.
 Startup requires network access unless all needed assets are already cached.
@@ -86,9 +98,15 @@ are part of pre-deployment verification.
 - Models remain loaded for 900 seconds (15 minutes) and the eviction loop
   runs every 60 seconds. Expect a cold load after eviction or a restart;
   completed on-disk conversion artifacts remain available for reuse.
-- Uploads are limited to 400 MiB, but the service handles uploads in memory.
-  A 400 MiB input can therefore consume substantially more pod memory during
-  decoding and processing.
+- Uploads are limited to 400 MiB. The service streams each upload to a job
+  directory under `/tmp` in 1 MiB chunks and decodes it there with ffmpeg, so
+  upload size does not drive memory. Audio length does: the pipeline loads the
+  whole decoded audio and runs diarization over it.
+- `MAX_AUDIO_SECONDS: "2700"` rejects audio longer than 45 minutes before
+  processing. `MAX_INFLIGHT_AUDIO_SECONDS: "2700"` queues a request when the
+  audio already in progress plus the new audio would exceed 45 minutes; a
+  request always starts when nothing else is running. Split longer recordings
+  before upload. Raise both values only after measuring memory for longer audio.
 
 ### Startup budget and deployment checks
 
@@ -107,9 +125,8 @@ a storage change without deleting data or using another PVC. The release
 Dockerfile defaults to root; preserve the existing security settings and check
 the actual runtime user after deployment.
 
-`k8-gpu` has 4 CPU cores and a 10 GiB memory limit, sized for this service's
-2 CPU / 8 GiB requests and 6 CPU / 10 GiB limits. Preserve these values pending
-actual startup evidence.
+`k8-gpu` has 4 CPU cores and a 5 GiB memory limit: 4 GiB for this service and
+about 1 GiB for k3s and the node's DaemonSets.
 
 Initial preparation needs DNS and HTTPS access to Hugging Face and its download
 hosts, plus GitHub/Torch Hub for Silero. Existing cache contents alone do not

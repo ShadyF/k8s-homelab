@@ -30,4 +30,5 @@
 
 ## Operator guidance
 - This repo/cluster includes Prometheus and Loki in the monitoring stack; use them during debugging, incident investigation, and post-change verification when metrics or logs can help narrow the problem.
+- The GPU node `k8-gpu` is a privileged LXC container on Proxmox `pve`. It cannot attach Longhorn volumes and carries the `nvidia.com/gpu:NoSchedule` taint; see `docs/content/runbooks/proxmox_gpu_lxc_node.md` before changing GPU workloads, its driver, or `pve` memory.
 - For Raspberry Pi USB SSD boot failures, check `docs/content/runbooks/raspberry_pi_usb_ssd_boot.md` before assuming SSD hardware, USB-SATA adapter, or UAS failure.
