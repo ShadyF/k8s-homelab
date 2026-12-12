@@ -173,10 +173,10 @@ spec:
           # Match the combined OpenChamber and OpenCode budget of the opencode Deployment.
           resources:
             requests:
-              cpu: 1250m
-              memory: 3Gi
+              cpu: 500m
+              memory: 2Gi
             limits:
-              memory: 7Gi
+              memory: 5Gi
           volumeMounts:
             - name: orychamber-data
               mountPath: /home/codespace
