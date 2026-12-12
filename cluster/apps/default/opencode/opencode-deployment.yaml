@@ -55,7 +55,7 @@ spec:
               value: "2.5.1"
             # renovate: datasource=npm depName=@openchamber/web
             - name: OPENCHAMBER_VERSION
-              value: "2.9.1"
+              value: "2.10.0"
             - name: AGENT_BROWSER_SOCKET_DIR
               value: /tmp/agent-browser
           securityContext:
