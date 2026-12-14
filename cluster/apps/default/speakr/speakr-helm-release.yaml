@@ -78,11 +78,9 @@ spec:
               - name: ENABLE_INQUIRE_AGENT
                 value: true
               - name: TEXT_MODEL_BASE_URL
-                value: https://openrouter.ai/api/v1
+                value: http://192.168.1.195:8080/v1
               - name: TEXT_MODEL_NAME
-                value: openai/gpt-5.6-luna
-              - name: GPT5_REASONING_EFFORT
-                value: xhigh
+                value: qwen4-35b-a3b-unbound
               - name: EMBEDDING_BASE_URL
                 value: https://openrouter.ai/api/v1
               - name: EMBEDDING_MODEL
@@ -125,7 +123,7 @@ spec:
                 valueFrom:
                   secretKeyRef:
                     name: speakr-secrets
-                    key: OPENROUTER_API_KEY
+                    key: BASALT_API_KEY
               - name: EMBEDDING_API_KEY
                 valueFrom:
                   secretKeyRef:
