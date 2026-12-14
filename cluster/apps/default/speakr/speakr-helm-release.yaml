@@ -81,6 +81,10 @@ spec:
                 value: http://192.168.1.195:8080/v1
               - name: TEXT_MODEL_NAME
                 value: qwen4-35b-a3b-unbound
+              - name: SUMMARY_MAX_TOKENS
+                value: "8000"
+              - name: TEXT_MODEL_EXTRA_BODY
+                value: '{"chat_template_kwargs": {"enable_thinking": false}}'
               - name: EMBEDDING_BASE_URL
                 value: https://openrouter.ai/api/v1
               - name: EMBEDDING_MODEL
