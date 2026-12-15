@@ -59,7 +59,7 @@ spec:
           main:
             image: &whisperxImage
               repository: ghcr.io/shadyf/whisperx-asr-service
-              tag: "0.4.10"
+              tag: "0.4.11"
               pullPolicy: IfNotPresent
             securityContext:
               allowPrivilegeEscalation: false
@@ -88,7 +88,10 @@ spec:
               NO_SPEECH_THRESHOLD: "0.8"
               COMPRESSION_RATIO_THRESHOLD: "2.4"
               LOG_PROB_THRESHOLD: "-0.8"
-              ALIGN_DEVICE: "cpu"
+              # Align on the GPU (Arabic: 66 s instead of 24 min on CPU) and drop the
+              # alignment model before diarization; peak VRAM was 3.7 of 6 GiB.
+              ALIGN_DEVICE: "cuda"
+              ALIGN_UNLOAD_AFTER_USE: "true"
               PRELOAD_MODEL: "mohammedaly22/whisper-large-v3-turbo-egyptian-code-switching"
               MAX_FILE_SIZE_MB: "400"
               # Bound audio held in memory under the 4 GiB limit: reject files over
