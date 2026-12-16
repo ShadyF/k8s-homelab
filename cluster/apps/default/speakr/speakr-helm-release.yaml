@@ -86,9 +86,9 @@ spec:
               - name: TEXT_MODEL_EXTRA_BODY
                 value: '{"chat_template_kwargs": {"enable_thinking": false}}'
               - name: EMBEDDING_BASE_URL
-                value: https://openrouter.ai/api/v1
+                value: http://qwen3-embedding.default.svc.cluster.local:8080/v1
               - name: EMBEDDING_MODEL
-                value: baai/bge-m3
+                value: qwen3-embedding-0.6b
               - name: AUDIO_COMPRESS_UPLOADS
                 value: "true"
               - name: AUDIO_CODEC
@@ -128,11 +128,6 @@ spec:
                   secretKeyRef:
                     name: speakr-secrets
                     key: BASALT_API_KEY
-              - name: EMBEDDING_API_KEY
-                valueFrom:
-                  secretKeyRef:
-                    name: speakr-secrets
-                    key: OPENROUTER_API_KEY
             probes:
               liveness: &probe
                 enabled: true
