@@ -6,6 +6,8 @@ metadata:
   namespace: default
 spec:
   interval: 15m
+  # The first install pulls a large CUDA image and the model, which outlasted the 5m default.
+  timeout: 15m
   chart:
     spec:
       # renovate: registryUrl=https://bjw-s-labs.github.io/helm-charts
@@ -79,6 +81,9 @@ spec:
               - "2048"
               - --parallel
               - "1"
+              # Flash attention keeps VRAM flat at ~1030 MiB; without it, 2048-token inputs reach ~1410 MiB.
+              - -fa
+              - "on"
               - --alias
               - qwen3-embedding-0.6b
               - --metrics
