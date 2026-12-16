@@ -94,9 +94,11 @@ spec:
               ALIGN_UNLOAD_AFTER_USE: "true"
               PRELOAD_MODEL: "mohammedaly22/whisper-large-v3-turbo-egyptian-code-switching"
               MAX_FILE_SIZE_MB: "400"
-              # Bound audio held in memory under the 4 GiB limit: reject files over
-              # 45 minutes and queue requests whose combined audio would exceed it.
-              MAX_AUDIO_SECONDS: "2700"
+              # Single file up to 2 hours; combined in-flight audio stays at 45
+              # minutes, so a long job starts only when the pipeline is idle and
+              # never overlaps another. Memory stays at 4 GiB: audio past ~45 min
+              # can exceed it and OOM-kill the pod mid-run (accepted 2026-12-16).
+              MAX_AUDIO_SECONDS: "7200"
               MAX_INFLIGHT_AUDIO_SECONDS: "2700"
               MODEL_KEEP_ALIVE_SECONDS: "900"
               MODEL_EVICTION_INTERVAL_SECONDS: "60"

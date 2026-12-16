@@ -102,11 +102,15 @@ are part of pre-deployment verification.
   directory under `/tmp` in 1 MiB chunks and decodes it there with ffmpeg, so
   upload size does not drive memory. Audio length does: the pipeline loads the
   whole decoded audio and runs diarization over it.
-- `MAX_AUDIO_SECONDS: "2700"` rejects audio longer than 45 minutes before
-  processing. `MAX_INFLIGHT_AUDIO_SECONDS: "2700"` queues a request when the
-  audio already in progress plus the new audio would exceed 45 minutes; a
-  request always starts when nothing else is running. Split longer recordings
-  before upload. Raise both values only after measuring memory for longer audio.
+- `MAX_AUDIO_SECONDS: "7200"` rejects audio longer than 2 hours before
+  processing. `MAX_INFLIGHT_AUDIO_SECONDS: "2700"` keeps combined in-flight
+  audio at 45 minutes, so a file longer than that starts only when nothing
+  else is running and never overlaps another job. The single-file cap was
+  raised from 45 minutes to 2 hours on 2026-12-16 without changing the 4 GiB
+  memory limit (operator decision). Audio longer than the measured 33 minutes
+  is unmeasured and can exceed 4 GiB, so a long transcription can OOM-kill
+  the pod and lose that job. If that happens, raise the memory limits or
+  split the recording.
 
 ### Startup budget and deployment checks
 
