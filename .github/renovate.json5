@@ -326,6 +326,18 @@
       ],
     },
     {
+      description: [
+        'Track only CUDA 12 server release builds of llama.cpp',
+      ],
+      matchDatasources: [
+        'docker',
+      ],
+      versioning: 'regex:^server-cuda-v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$',
+      matchPackageNames: [
+        'ghcr.io/ggml-org/llama.cpp',
+      ],
+    },
+    {
       matchDatasources: [
         'docker',
       ],

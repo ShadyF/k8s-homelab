@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qwen3-embedding-model-cache
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  # The GPU node is an LXC container, which cannot attach Longhorn volumes.
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 2Gi

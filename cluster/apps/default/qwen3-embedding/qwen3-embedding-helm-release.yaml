@@ -1,0 +1,157 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/app-template-5.0.1/charts/other/app-template/schemas/helmrelease-helm-v2beta2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: qwen3-embedding
+  namespace: default
+spec:
+  interval: 15m
+  chart:
+    spec:
+      # renovate: registryUrl=https://bjw-s-labs.github.io/helm-charts
+      chart: app-template
+      version: 5.4.0
+      interval: 15m
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  values:
+    # Share the GPU node with whisperx-asr-service and keep the model on its local disk.
+    controllers:
+      main:
+        replicas: 1
+        strategy: Recreate
+        pod:
+          runtimeClassName: nvidia
+          nodeSelector:
+            kubernetes.io/hostname: k8-gpu
+          tolerations:
+            - key: nvidia.com/gpu
+              operator: Exists
+              effect: NoSchedule
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+        containers:
+          main:
+            image:
+              repository: ghcr.io/ggml-org/llama.cpp
+              tag: server-cuda-v1.1.1
+              pullPolicy: IfNotPresent
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            # Download the GGUF and keep CUDA's compiled kernels on the PVC.
+            # The image ships sm_75 only as PTX, so the first start JIT-compiles it.
+            env:
+              LLAMA_CACHE: /models
+              CUDA_CACHE_PATH: /models/cuda-cache
+              CUDA_CACHE_MAXSIZE: "1073741824"
+              HOME: /tmp
+            # -ub must cover the longest input; Speakr chunks stay near 1400 characters.
+            args:
+              - -hf
+              - Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0
+              - --embedding
+              - --pooling
+              - last
+              - -ngl
+              - "99"
+              - -c
+              - "2048"
+              - -b
+              - "2048"
+              - -ub
+              - "2048"
+              - --parallel
+              - "1"
+              - --alias
+              - qwen3-embedding-0.6b
+              - --metrics
+              - --host
+              - 0.0.0.0
+              - --port
+              - "8080"
+            # Budget 10 minutes for the first model download and PTX compilation.
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: &port 8080
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+              readiness: &healthProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              liveness: *healthProbe
+            # k8-gpu has 5 GiB allocatable and whisperx requests 4 GiB of it.
+            resources:
+              requests:
+                cpu: 100m
+                memory: 768Mi
+                nvidia.com/gpu: 1
+              limits:
+                memory: 1Gi
+                nvidia.com/gpu: 1
+
+    # Publish only the OpenAI-compatible API inside the cluster.
+    service:
+      main:
+        controller: main
+        type: ClusterIP
+        ports:
+          http:
+            port: *port
+            protocol: TCP
+
+    # Let Prometheus scrape llama-server request and latency metrics.
+    serviceMonitor:
+      main:
+        enabled: true
+        serviceName: qwen3-embedding
+        endpoints:
+          - port: http
+            scheme: http
+            path: /metrics
+            interval: 1m
+            scrapeTimeout: 10s
+
+    # Provide the only writable paths required by the read-only root.
+    persistence:
+      models:
+        enabled: true
+        type: persistentVolumeClaim
+        existingClaim: qwen3-embedding-model-cache
+        globalMounts:
+          - path: /models
+      tmp:
+        enabled: true
+        type: emptyDir
+        sizeLimit: 256Mi
+        globalMounts:
+          - path: /tmp
