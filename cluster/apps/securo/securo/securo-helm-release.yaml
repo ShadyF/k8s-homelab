@@ -148,8 +148,8 @@ spec:
       agentsExternalMcpUrl: "https://securo-mcp.${SECRET_DOMAIN}/mcp"
       agentsMcpExternalTtlDays: "90"
       agentsEmbeddingProvider: "openai_compatible"
-      agentsEmbeddingModel: "openai/text-embedding-3-small"
-      agentsEmbeddingOpenaiBaseUrl: "https://openrouter.ai/api/v1"
+      agentsEmbeddingModel: "qwen3-embedding-0.6b"
+      agentsEmbeddingOpenaiBaseUrl: "http://qwen3-embedding.default.svc.cluster.local:8080/v1"
       tesouroDiretoEnabled: "false"
 
     # Persist user files and agent knowledge on separate Longhorn RWX volumes.
