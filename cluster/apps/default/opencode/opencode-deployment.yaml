@@ -28,8 +28,10 @@ spec:
         runAsNonRoot: true
         runAsUser: 1000
         runAsGroup: 1000
+      # Pin to k8-w5: k8-w3 ran out of memory and probe timeouts were restarting OpenChamber.
       nodeSelector:
         kubernetes.io/arch: amd64
+        kubernetes.io/hostname: k8-w5
       # Preserve the workspace while allowing the nested Docker engine to shut down cleanly.
       terminationGracePeriodSeconds: 60
       initContainers:

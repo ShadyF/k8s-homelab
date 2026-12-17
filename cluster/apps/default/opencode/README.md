@@ -14,6 +14,9 @@ Startup, readiness, and liveness checks require OpenChamber to report a running,
 ready OpenCode connection. A sustained integration failure restarts the combined
 container. Restarting OpenChamber also interrupts active OpenCode work.
 
+The Deployment pins the Pod to node `k8-w5` with
+`kubernetes.io/hostname: k8-w5`.
+
 The Docker sidecar, TLS client certificates, Kubernetes credentials, workspace
 storage, and native worktree mounts remain available to tool jobs in this
 container. The `opencode` Kubernetes Service exposes preview port 4173.
