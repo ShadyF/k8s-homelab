@@ -49,7 +49,7 @@ spec:
           main:
             image:
               repository: ghcr.io/ggml-org/llama.cpp
-              tag: server-cuda-v1.1.1
+              tag: server-cuda-v1.2.0
               pullPolicy: IfNotPresent
             securityContext:
               allowPrivilegeEscalation: false
