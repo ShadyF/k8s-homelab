@@ -93,6 +93,15 @@ spec:
       ports:
         - protocol: TCP
           port: 8765
+    # The SMS parser writes transactions through the built-in MCP URL; web
+    # reads token status for its settings page.
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: securo-sms-parser
+      ports:
+        - protocol: TCP
+          port: 8765
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

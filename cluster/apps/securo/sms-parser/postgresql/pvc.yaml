@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: securo-sms-parser-postgresql-data
+  namespace: securo
+  labels:
+    app.kubernetes.io/name: securo-sms-parser-postgresql
+    app.kubernetes.io/part-of: securo-sms-parser
+    sms-parser.homelab/component: database
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: longhorn

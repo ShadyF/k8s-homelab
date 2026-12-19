@@ -1,0 +1,195 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: securo-sms-parser-web
+  namespace: securo
+  labels:
+    app.kubernetes.io/name: securo-sms-parser
+    app.kubernetes.io/part-of: securo-sms-parser
+    app.kubernetes.io/component: web
+spec:
+  replicas: 1
+  # Web runs the database migrations at startup; never run two at once.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: securo-sms-parser
+      app.kubernetes.io/component: web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: securo-sms-parser
+        app.kubernetes.io/part-of: securo-sms-parser
+        app.kubernetes.io/component: web
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: ghcr.io/shadyf/securo-sms-parser:1.0.0
+          imagePullPolicy: IfNotPresent
+          args:
+            - web
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          # Database and Redis URLs are built from the generated passwords;
+          # the passwords are hex, so they need no URL escaping.
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: securo-sms-parser-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: securo-sms-parser-secrets
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: securo-sms-parser-secrets
+                  key: POSTGRES_DB
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: securo-sms-parser-secrets
+                  key: REDIS_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@securo-sms-parser-postgresql:5432/$(POSTGRES_DB)
+            - name: REDIS_URL
+              value: redis://:$(REDIS_PASSWORD)@securo-sms-parser-redis:6379/0
+            - name: LOCAL_TZ
+              value: Africa/Cairo
+            - name: PUBLIC_BASE_URL
+              value: "https://securo-sms.${SECRET_DOMAIN}"
+            # Securo's in-cluster MCP server; the token comes from the Securo UI.
+            - name: SECURO_MCP_URL
+              value: http://securo-mcp-server:8765/mcp
+          # Tokens, LLM settings and the ntfy target come from the SOPS secret.
+          envFrom:
+            - secretRef:
+                name: securo-sms-parser-secrets
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          # Migrations run before uvicorn listens, so allow a slow first start.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 25m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: securo-sms-parser-worker
+  namespace: securo
+  labels:
+    app.kubernetes.io/name: securo-sms-parser
+    app.kubernetes.io/part-of: securo-sms-parser
+    app.kubernetes.io/component: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: securo-sms-parser
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: securo-sms-parser
+        app.kubernetes.io/part-of: securo-sms-parser
+        app.kubernetes.io/component: worker
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        # The worker waits up to 120s for web to finish migrations, then
+        # exits; Kubernetes restarts it until web is ready.
+        - name: worker
+          image: ghcr.io/shadyf/securo-sms-parser:1.0.0
+          imagePullPolicy: IfNotPresent
+          args:
+            - worker
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: securo-sms-parser-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: securo-sms-parser-secrets
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: securo-sms-parser-secrets
+                  key: POSTGRES_DB
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: securo-sms-parser-secrets
+                  key: REDIS_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@securo-sms-parser-postgresql:5432/$(POSTGRES_DB)
+            - name: REDIS_URL
+              value: redis://:$(REDIS_PASSWORD)@securo-sms-parser-redis:6379/0
+            - name: LOCAL_TZ
+              value: Africa/Cairo
+            - name: PUBLIC_BASE_URL
+              value: "https://securo-sms.${SECRET_DOMAIN}"
+            # Securo's in-cluster MCP server; the token comes from the Securo UI.
+            - name: SECURO_MCP_URL
+              value: http://securo-mcp-server:8765/mcp
+          envFrom:
+            - secretRef:
+                name: securo-sms-parser-secrets
+          resources:
+            requests:
+              cpu: 25m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi

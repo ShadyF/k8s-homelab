@@ -1,0 +1,82 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: securo-sms-parser-web-ingress
+  namespace: securo
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: securo-sms-parser
+      app.kubernetes.io/component: web
+  policyTypes:
+    - Ingress
+  ingress:
+    # Only the public ingress controller reaches the web pod.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: networking
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+              app.kubernetes.io/instance: nginx-external
+              app.kubernetes.io/component: controller
+      ports:
+        - protocol: TCP
+          port: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: securo-sms-parser-worker-ingress
+  namespace: securo
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: securo-sms-parser
+      app.kubernetes.io/component: worker
+  # The worker serves nothing; deny all inbound traffic.
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: securo-sms-parser-postgresql-ingress
+  namespace: securo
+spec:
+  podSelector:
+    matchLabels:
+      sms-parser.homelab/component: database
+  policyTypes:
+    - Ingress
+  ingress:
+    # Only the parser web and worker pods use this database.
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: securo-sms-parser
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: securo-sms-parser-redis-ingress
+  namespace: securo
+spec:
+  podSelector:
+    matchLabels:
+      sms-parser.homelab/component: cache
+  policyTypes:
+    - Ingress
+  ingress:
+    # Only the parser web and worker pods use this queue.
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: securo-sms-parser
+      ports:
+        - protocol: TCP
+          port: 6379
