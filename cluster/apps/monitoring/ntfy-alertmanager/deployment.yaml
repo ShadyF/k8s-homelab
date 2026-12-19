@@ -14,6 +14,9 @@ spec:
       app: ntfy-alertmanager
   template:
     metadata:
+      annotations:
+        # The app reads its config only at start. Bump this after editing secrets.enc.yaml.
+        config-revision: "2"
       labels:
         app: ntfy-alertmanager
     spec:
@@ -37,6 +40,9 @@ spec:
             - name: config
               mountPath: "/etc/ntfy-alertmanager"
               readOnly: true
+            - name: template
+              mountPath: "/etc/ntfy-alertmanager-templates"
+              readOnly: true
           resources:
             requests:
               cpu: 5m
@@ -56,3 +62,6 @@ spec:
         - name: config
           secret:
             secretName: ntfy-alertmanager-secrets
+        - name: template
+          configMap:
+            name: ntfy-alertmanager-template

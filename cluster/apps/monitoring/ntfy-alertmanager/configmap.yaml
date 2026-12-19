@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ntfy-alertmanager-template
+  namespace: monitoring
+data:
+  # Body of each ntfy notification: one short block per alert with what is wrong,
+  # where it happens and a runbook link. ntfy-alertmanager reads this file on every
+  # notification, so edits apply without a restart.
+  ntfy.tmpl: |
+    {{- range .Alerts }}
+    {{ if eq .Status "firing" }}🔴{{ else }}✅{{ end }} **{{ or .Annotations.summary .Labels.alertname }}**
+    {{- with .Annotations.description }}
+    {{ . }}{{ end }}
+    📍 {{ with .Labels.namespace }}`{{ . }}`{{ else }}cluster{{ end }}
+    {{- if ne .Labels.job "kube-state-metrics" }}{{ with .Labels.pod }} · pod `{{ . }}`{{ end }}{{ end }}
+    {{- with .Labels.node }} · node `{{ . }}`{{ end }}
+    {{- with .Labels.persistentvolumeclaim }} · pvc `{{ . }}`{{ end }}
+    {{- with .Annotations.runbook_url }}
+    📖 [Runbook]({{ . }}){{ end }}
+    {{ end }}
