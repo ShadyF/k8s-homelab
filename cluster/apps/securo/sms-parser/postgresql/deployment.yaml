@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: postgresql
-          image: docker.io/library/postgres:17.12-bookworm
+          image: docker.io/library/postgres:19.0-bookworm
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
