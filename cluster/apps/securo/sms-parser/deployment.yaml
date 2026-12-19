@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: ghcr.io/shadyf/securo-sms-parser:1.2.1
+          image: ghcr.io/shadyf/securo-sms-parser:1.2.2
           imagePullPolicy: IfNotPresent
           args:
             - web
@@ -142,7 +142,7 @@ spec:
         # The worker waits up to 120s for web to finish migrations, then
         # exits; Kubernetes restarts it until web is ready.
         - name: worker
-          image: ghcr.io/shadyf/securo-sms-parser:1.2.1
+          image: ghcr.io/shadyf/securo-sms-parser:1.2.2
           imagePullPolicy: IfNotPresent
           args:
             - worker
