@@ -57,6 +57,20 @@ spec:
                   capabilities:
                     drop:
                       - ALL
+          # Chart hardcodes a single uvicorn worker; append --workers 2 to
+          # the backend only so one slow request cannot stall all others.
+          - target:
+              group: apps
+              version: v1
+              kind: Deployment
+              name: securo-backend
+            patch: |-
+              - op: add
+                path: /spec/template/spec/containers/0/command/-
+                value: --workers
+              - op: add
+                path: /spec/template/spec/containers/0/command/-
+                value: "2"
 
   values:
     # Use the external Secret for all chart-managed application credentials.
