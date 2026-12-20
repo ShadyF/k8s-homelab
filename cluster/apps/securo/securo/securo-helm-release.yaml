@@ -89,7 +89,7 @@ spec:
           memory: 256Mi
         limits:
           cpu: 500m
-          memory: 512Mi
+          memory: 750Mi
     frontend:
       image:
         repository: ghcr.io/securo-finance/securo-frontend
