@@ -4,6 +4,10 @@ metadata:
   name: securo
   namespace: securo
 spec:
+  # Suspended again: the agent-knowledge share-manager crashed during
+  # the k8-w4 thrash and its RWX volume will not mount. Stop the churn
+  # until Longhorn recovers the share-manager.
+  suspend: true
   interval: 15m
   # The backend image is ~250 MB and downloads at under 1 MB/s, so the
   # first pull of a new release outlasts the 5m default timeout.
