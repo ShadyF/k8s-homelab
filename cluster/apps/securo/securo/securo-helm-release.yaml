@@ -106,7 +106,8 @@ spec:
           memory: 256Mi
         limits:
           cpu: 500m
-          memory: 750Mi
+          # 750Mi OOM-killed the 2-worker backend on the arm64 Pi node.
+          memory: 1Gi
     frontend:
       image:
         repository: ghcr.io/securo-finance/securo-frontend
