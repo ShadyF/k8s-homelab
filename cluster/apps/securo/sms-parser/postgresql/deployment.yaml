@@ -57,8 +57,6 @@ spec:
                   name: securo-sms-parser-secrets
                   key: POSTGRES_DB
           command:
-            - gosu
-            - postgres
             - bash
             - -eo
             - pipefail
@@ -70,15 +68,19 @@ spec:
                 exit 0
               fi
 
-              # Start 17 on a local socket only, so no client can write during the dump.
-              old=/var/lib/postgresql/data/pgdata
+              # The volume root belongs to root, so root prepares the work folder.
               mkdir -p /var/lib/postgresql/data/upgrade
-              pg_ctl -D "$old" -o "-c listen_addresses=''" -w start
+              chown postgres:postgres /var/lib/postgresql/data/upgrade
 
-              # Dump the app database in custom format, then stop 17 cleanly.
+              # Start 17 on a local socket only, so no client can write during
+              # the dump. Then dump the app database and stop 17 cleanly.
+              gosu postgres bash -eo pipefail -s <<'EOF'
+              old=/var/lib/postgresql/data/pgdata
+              pg_ctl -D "$old" -o "-c listen_addresses=''" -w start
               pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc \
                 -f /var/lib/postgresql/data/upgrade/app.dump
               pg_ctl -D "$old" -m fast -w stop
+              EOF
           volumeMounts:
             - name: database
               mountPath: /var/lib/postgresql/data
@@ -113,8 +115,6 @@ spec:
                   name: securo-sms-parser-secrets
                   key: POSTGRES_DB
           command:
-            - gosu
-            - postgres
             - bash
             - -eo
             - pipefail
@@ -126,29 +126,33 @@ spec:
                 exit 0
               fi
 
+              # Build the new cluster inside the postgres-owned work folder and
+              # clear leftovers from a failed try.
+              rm -rf /var/lib/postgresql/data/upgrade/pg19.tmp
+
               # Reuse the official entrypoint functions so the new cluster is
-              # initialized exactly like a fresh container would be.
-              # Build in a temp directory and clear leftovers from a failed try.
+              # initialized exactly like a fresh container would be. Then
+              # restore the dump into the app database on a socket-only server.
+              gosu postgres bash -eo pipefail -s <<'EOF'
               source /usr/local/bin/docker-entrypoint.sh
-              export PGDATA=/var/lib/postgresql/data/pg19.tmp
-              rm -rf "$PGDATA"
+              export PGDATA=/var/lib/postgresql/data/upgrade/pg19.tmp
               docker_setup_env
               docker_create_db_directories
               docker_verify_minimum_env
               docker_init_database_dir
               pg_setup_hba_conf
-
-              # Restore the dump into the app database on a socket-only server.
               docker_temp_server_start
               docker_setup_db
               pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
                 --exit-on-error --single-transaction \
                 /var/lib/postgresql/data/upgrade/app.dump
               docker_temp_server_stop
+              EOF
 
               # Publish the finished directory in one rename, so a half-restored
-              # cluster can never be started by the main container.
-              mv "$PGDATA" /var/lib/postgresql/data/pg19
+              # cluster can never be started by the main container. Root does
+              # this because only root can write to the volume root.
+              mv /var/lib/postgresql/data/upgrade/pg19.tmp /var/lib/postgresql/data/pg19
           volumeMounts:
             - name: database
               mountPath: /var/lib/postgresql/data
