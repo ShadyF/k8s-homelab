@@ -28,9 +28,133 @@ spec:
       securityContext:
         seccompProfile:
           type: RuntimeDefault
+      # One-off major upgrade from PostgreSQL 17 to 19. The 17 data directory
+      # stays untouched in pgdata, so reverting the image and PGDATA rolls back.
+      initContainers:
+        - name: dump-pg17
+          image: docker.io/library/postgres:17.12-bookworm
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
+                - SETGID
+                - SETUID
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: securo-sms-parser-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: securo-sms-parser-secrets
+                  key: POSTGRES_DB
+          command:
+            - gosu
+            - postgres
+            - bash
+            - -eo
+            - pipefail
+            - -c
+            - |
+              # Skip once the 19 data directory has been restored successfully.
+              if [ -s /var/lib/postgresql/data/pg19/PG_VERSION ]; then
+                echo "pg19 already exists; skipping dump"
+                exit 0
+              fi
+
+              # Start 17 on a local socket only, so no client can write during the dump.
+              old=/var/lib/postgresql/data/pgdata
+              mkdir -p /var/lib/postgresql/data/upgrade
+              pg_ctl -D "$old" -o "-c listen_addresses=''" -w start
+
+              # Dump the app database in custom format, then stop 17 cleanly.
+              pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc \
+                -f /var/lib/postgresql/data/upgrade/app.dump
+              pg_ctl -D "$old" -m fast -w stop
+          volumeMounts:
+            - name: database
+              mountPath: /var/lib/postgresql/data
+        - name: restore-pg19
+          image: docker.io/library/postgres:19.0-bookworm
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
+                - SETGID
+                - SETUID
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: securo-sms-parser-secrets
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: securo-sms-parser-secrets
+                  key: POSTGRES_PASSWORD
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: securo-sms-parser-secrets
+                  key: POSTGRES_DB
+          command:
+            - gosu
+            - postgres
+            - bash
+            - -eo
+            - pipefail
+            - -c
+            - |
+              # Skip once the 19 data directory has been restored successfully.
+              if [ -s /var/lib/postgresql/data/pg19/PG_VERSION ]; then
+                echo "pg19 already exists; skipping restore"
+                exit 0
+              fi
+
+              # Reuse the official entrypoint functions so the new cluster is
+              # initialized exactly like a fresh container would be.
+              # Build in a temp directory and clear leftovers from a failed try.
+              source /usr/local/bin/docker-entrypoint.sh
+              export PGDATA=/var/lib/postgresql/data/pg19.tmp
+              rm -rf "$PGDATA"
+              docker_setup_env
+              docker_create_db_directories
+              docker_verify_minimum_env
+              docker_init_database_dir
+              pg_setup_hba_conf
+
+              # Restore the dump into the app database on a socket-only server.
+              docker_temp_server_start
+              docker_setup_db
+              pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+                --exit-on-error --single-transaction \
+                /var/lib/postgresql/data/upgrade/app.dump
+              docker_temp_server_stop
+
+              # Publish the finished directory in one rename, so a half-restored
+              # cluster can never be started by the main container.
+              mv "$PGDATA" /var/lib/postgresql/data/pg19
+          volumeMounts:
+            - name: database
+              mountPath: /var/lib/postgresql/data
       containers:
         - name: postgresql
-          image: docker.io/library/postgres:17.12-bookworm
+          image: docker.io/library/postgres:19.0-bookworm
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -62,7 +186,7 @@ spec:
                   name: securo-sms-parser-secrets
                   key: POSTGRES_DB
             - name: PGDATA
-              value: /var/lib/postgresql/data/pgdata
+              value: /var/lib/postgresql/data/pg19
           ports:
             - name: postgres
               containerPort: 5432
