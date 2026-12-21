@@ -5,6 +5,9 @@ metadata:
   namespace: securo
 spec:
   interval: 15m
+  # The backend image is ~250 MB and downloads at under 1 MB/s, so the
+  # first pull of a new release outlasts the 5m default timeout.
+  timeout: 15m
   chart:
     spec:
       chart: securo
