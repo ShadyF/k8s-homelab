@@ -4,6 +4,9 @@ metadata:
   name: securo
   namespace: securo
 spec:
+  # Suspended while k8-w4 recovers: the upgrade/rollback churn was
+  # thrashing the node and stalling Longhorn volume attaches.
+  suspend: true
   interval: 15m
   # The backend image is ~250 MB and downloads at under 1 MB/s, so the
   # first pull of a new release outlasts the 5m default timeout.
