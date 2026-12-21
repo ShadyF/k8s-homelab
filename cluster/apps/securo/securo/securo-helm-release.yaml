@@ -74,6 +74,15 @@ spec:
               - op: add
                 path: /spec/template/spec/containers/0/command/-
                 value: "2"
+              # The 2-worker backend takes over a minute to import and
+              # start on the arm64 Pi node; the default 15s delay with
+              # 3 failures killed it before it ever became healthy.
+              - op: replace
+                path: /spec/template/spec/containers/0/livenessProbe/initialDelaySeconds
+                value: 90
+              - op: replace
+                path: /spec/template/spec/containers/0/livenessProbe/failureThreshold
+                value: 6
 
   values:
     # Use the external Secret for all chart-managed application credentials.
