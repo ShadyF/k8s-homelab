@@ -59,7 +59,7 @@ spec:
           main:
             image: &whisperxImage
               repository: ghcr.io/shadyf/whisperx-asr-service
-              tag: "0.4.11"
+              tag: "0.4.12"
               pullPolicy: IfNotPresent
             securityContext:
               allowPrivilegeEscalation: false
