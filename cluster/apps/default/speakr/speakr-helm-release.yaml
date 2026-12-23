@@ -87,11 +87,11 @@ spec:
               - name: TEXT_MODEL_BASE_URL
                 value: http://192.168.1.195:8080/v1
               - name: TEXT_MODEL_NAME
-                value: qwen4-35b-a3b-unbound
+                value: glimmer-1.5-30b
               - name: SUMMARY_MAX_TOKENS
                 value: "8000"
               - name: TEXT_MODEL_EXTRA_BODY
-                value: '{"chat_template_kwargs": {"enable_thinking": false}}'
+                value: '{"reasoning_effort": "medium"}'
               - name: EMBEDDING_BASE_URL
                 value: http://qwen3-embedding.default.svc.cluster.local:8080/v1
               - name: EMBEDDING_MODEL
