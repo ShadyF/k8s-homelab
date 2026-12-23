@@ -36,7 +36,7 @@ spec:
           main:
             image:
               repository: binwiederhier/ntfy
-              tag: v2.38.4
+              tag: v2.39.0
               pullPolicy: IfNotPresent
             args: [ "serve" ]
 
