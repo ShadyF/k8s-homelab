@@ -5,7 +5,7 @@ metadata:
   namespace: default
 data:
   CAPTCHA_LLM_BASE_URL: http://192.168.1.195:8080/v1
-  CAPTCHA_LLM_MODEL: qwen4-35b-a3b-unbound
+  CAPTCHA_LLM_MODEL: glimmer-1.5-30b
   WE_TIMEZONE: Africa/Cairo
   WE_SESSION_FILE: /data/we-session.json
   WE_ALERT_LOW_QUOTA_ENABLED: "true"

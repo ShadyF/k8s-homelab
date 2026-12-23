@@ -32,7 +32,7 @@ spec:
               value: "360"
             # The openai/ prefix makes LiteLLM speak the OpenAI API to the Basalt server.
             - name: LLM_MODEL
-              value: "openai/qwen4-35b-a3b-unbound"
+              value: "openai/glimmer-1.5-30b"
             - name: LLM_API_BASE
               value: "http://192.168.1.195:8080/v1"
             - name: LLM_API_KEY
