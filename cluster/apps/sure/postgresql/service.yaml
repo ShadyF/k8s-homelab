@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sure-postgresql
+  namespace: sure
+  labels:
+    app.kubernetes.io/name: sure-postgresql
+    app.kubernetes.io/part-of: sure
+    sure.homelab/component: database
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: sure-postgresql
+    sure.homelab/component: database
+  ports:
+    - name: postgres
+      protocol: TCP
+      port: 5432
+      targetPort: 5432

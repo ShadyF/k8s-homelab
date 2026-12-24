@@ -1,0 +1,95 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sure-web-ingress
+  namespace: sure
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: sure
+      app.kubernetes.io/component: web
+  policyTypes:
+    - Ingress
+  ingress:
+    # The public UI arrives through the external controller; /mcp
+    # arrives through the internal one.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: networking
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: ingress-nginx
+              app.kubernetes.io/component: controller
+            matchExpressions:
+              - key: app.kubernetes.io/instance
+                operator: In
+                values:
+                  - nginx-external
+                  - nginx-internal
+      ports:
+        - protocol: TCP
+          port: 3000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sure-worker-ingress
+  namespace: sure
+spec:
+  # Sidekiq pulls jobs from Redis and serves nothing.
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: sure
+      app.kubernetes.io/component: worker
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sure-postgresql-ingress
+  namespace: sure
+spec:
+  podSelector:
+    matchLabels:
+      sure.homelab/component: database
+  policyTypes:
+    - Ingress
+  ingress:
+    # Web, worker and the migration job share the chart instance label.
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: sure
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sure-redis-ingress
+  namespace: sure
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: sure
+      app.kubernetes.io/component: redis
+  policyTypes:
+    - Ingress
+  ingress:
+    # Only web and worker pods use Redis.
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: sure
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: In
+                values:
+                  - web
+                  - worker
+      ports:
+        - protocol: TCP
+          port: 6379

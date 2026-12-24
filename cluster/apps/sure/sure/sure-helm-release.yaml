@@ -1,0 +1,165 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: sure
+  namespace: sure
+spec:
+  interval: 15m
+  timeout: 15m
+  chart:
+    spec:
+      chart: sure
+      version: 2026.12.9
+      interval: 15m
+      sourceRef:
+        kind: HelmRepository
+        name: sure-charts
+        namespace: flux-system
+
+  # Retry transient chart installation and upgrade failures without leaving a
+  # failed Helm revision in place.
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+
+  # Longhorn must be ready before the chart creates its persistent volumes.
+  dependsOn:
+    - name: longhorn
+      namespace: longhorn-system
+
+  values:
+    image:
+      repository: ghcr.io/we-promise/sure
+      tag: "2026.12.9"
+
+    rails:
+      # SOPS secret with app keys, DATABASE_URL, Redis password and MCP token.
+      existingSecret: sure-secrets
+      encryptionEnv:
+        enabled: true
+      settings:
+        SELF_HOSTED: "true"
+        # Switch to "closed" after the first user registers.
+        ONBOARDING_STATE: "open"
+        APP_DOMAIN: "sure.${SECRET_DOMAIN}"
+        # TLS ends at ingress-nginx; Sure speaks plain HTTP behind it.
+        RAILS_ASSUME_SSL: "true"
+        # Local OpenAI-compatible LLM; the token is a dummy it ignores.
+        LLM_PROVIDER: openai
+        OPENAI_ACCESS_TOKEN: local
+        OPENAI_URI_BASE: http://192.168.1.195:8080/v1
+        OPENAI_MODEL: glimmer-1.5-30b
+        # Static-token MCP access for agents on the internal ingress.
+        MCP_USER_EMAIL: "${SECRET_EMAIL}"
+      # The Postgres database lives outside the chart, so pass its URL and
+      # the MCP token from the SOPS secret.
+      extraEnvVars:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: sure-secrets
+              key: DATABASE_URL
+        - name: MCP_API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: sure-secrets
+              key: MCP_API_TOKEN
+
+    # Use the repo's plain Postgres Deployment instead of CloudNativePG.
+    cnpg:
+      enabled: false
+      cluster:
+        enabled: false
+
+    # One chart-managed Redis pod replaces the OT redis-operator.
+    redisOperator:
+      enabled: false
+      managed:
+        enabled: false
+    redisSimple:
+      enabled: true
+      image:
+        tag: "7.2.7-alpine"
+      auth:
+        enabled: true
+      persistence:
+        enabled: true
+        storageClass: longhorn
+        size: 1Gi
+
+    ingress:
+      # Ingresses live in ingress.yaml and mcp-ingress.yaml.
+      enabled: false
+
+    web:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+        limits:
+          memory: 1Gi
+      affinity:
+        # Rails boots slowly on the arm64 Pi, so prefer the amd64 nodes.
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/arch
+                    operator: In
+                    values:
+                      - amd64
+      extraVolumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: sure-storage
+      extraVolumeMounts:
+        # Active Storage keeps uploaded files here by default.
+        - name: storage
+          mountPath: /rails/storage
+
+    worker:
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+        limits:
+          memory: 1Gi
+      affinity:
+        # Rails boots slowly on the arm64 Pi, so prefer the amd64 nodes.
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/arch
+                    operator: In
+                    values:
+                      - amd64
+      extraVolumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: sure-storage
+      extraVolumeMounts:
+        # Active Storage keeps uploaded files here by default.
+        - name: storage
+          mountPath: /rails/storage
+
+    migrations:
+      strategy: job
+      job:
+        affinity:
+          # Rails boots slowly on the arm64 Pi, so prefer the amd64 nodes.
+          nodeAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                preference:
+                  matchExpressions:
+                    - key: kubernetes.io/arch
+                      operator: In
+                      values:
+                        - amd64

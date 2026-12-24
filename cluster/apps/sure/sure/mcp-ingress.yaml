@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sure-mcp
+  namespace: sure
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    external-dns/is-public: "false"
+    external-dns.kubernetes.io/target: "ipv4.${SECRET_DOMAIN}"
+spec:
+  ingressClassName: internal
+  rules:
+    - host: "sure-mcp.${SECRET_DOMAIN}"
+      http:
+        paths:
+          - path: /mcp
+            pathType: Prefix
+            backend:
+              service:
+                name: sure
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - "sure-mcp.${SECRET_DOMAIN}"

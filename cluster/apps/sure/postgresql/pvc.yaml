@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sure-postgresql-data
+  namespace: sure
+  labels:
+    app.kubernetes.io/name: sure-postgresql
+    app.kubernetes.io/part-of: sure
+    sure.homelab/component: database
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: longhorn

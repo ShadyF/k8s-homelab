@@ -1,0 +1,10 @@
+# https://docs.sure.am/self-hosting-helm
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: sure-charts
+  namespace: flux-system
+spec:
+  interval: 30m
+  url: https://we-promise.github.io/sure
+  timeout: 3m
