@@ -26,7 +26,7 @@ The chart's CloudNativePG and OT redis-operator subcharts are off.
 ## First start
 
 1. Open `https://sure.${SECRET_DOMAIN}` and register. The first user becomes `super_admin`. Use `${SECRET_EMAIL}`, because `MCP_USER_EMAIL` points at it.
-2. Set `ONBOARDING_STATE` to `closed` in the HelmRelease and commit.
+2. Set `ONBOARDING_STATE` to `closed` in the HelmRelease and commit. (Done: signups are closed.)
 
 ## AI
 

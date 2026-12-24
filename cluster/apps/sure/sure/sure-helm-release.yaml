@@ -43,8 +43,8 @@ spec:
         enabled: true
       settings:
         SELF_HOSTED: "true"
-        # Switch to "closed" after the first user registers.
-        ONBOARDING_STATE: "open"
+        # The first user exists, so block new signups.
+        ONBOARDING_STATE: "closed"
         APP_DOMAIN: "sure.${SECRET_DOMAIN}"
         # TLS ends at ingress-nginx; Sure speaks plain HTTP behind it.
         RAILS_ASSUME_SSL: "true"
