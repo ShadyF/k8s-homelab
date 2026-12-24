@@ -48,9 +48,8 @@ spec:
         APP_DOMAIN: "sure.${SECRET_DOMAIN}"
         # TLS ends at ingress-nginx; Sure speaks plain HTTP behind it.
         RAILS_ASSUME_SSL: "true"
-        # Local OpenAI-compatible LLM; the token is a dummy it ignores.
+        # Local OpenAI-compatible LLM; its API key comes from sure-secrets.
         LLM_PROVIDER: openai
-        OPENAI_ACCESS_TOKEN: local
         OPENAI_URI_BASE: http://192.168.1.195:8080/v1
         OPENAI_MODEL: glimmer-1.5-30b
         # Static-token MCP access for agents on the internal ingress.
@@ -68,6 +67,11 @@ spec:
             secretKeyRef:
               name: sure-secrets
               key: MCP_API_TOKEN
+        - name: OPENAI_ACCESS_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: sure-secrets
+              key: OPENAI_ACCESS_TOKEN
 
     # Use the repo's plain Postgres Deployment instead of CloudNativePG.
     cnpg:

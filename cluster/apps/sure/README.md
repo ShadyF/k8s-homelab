@@ -7,7 +7,7 @@
 | Path | Purpose |
 | - | - |
 | `sure/sure-helm-release.yaml` | Chart `sure` (stable channel), web, worker, migration job and chart-managed Redis (`redisSimple`). |
-| `sure/secrets.enc.yaml` | `sure-secrets`: `SECRET_KEY_BASE`, `ACTIVE_RECORD_ENCRYPTION_*`, `DATABASE_URL`, `redis-password`, `MCP_API_TOKEN`. |
+| `sure/secrets.enc.yaml` | `sure-secrets`: `SECRET_KEY_BASE`, `ACTIVE_RECORD_ENCRYPTION_*`, `DATABASE_URL`, `redis-password`, `MCP_API_TOKEN`, `OPENAI_ACCESS_TOKEN` (same key as speakr's `BASALT_API_KEY`). |
 | `sure/uploads-pvc.yaml` | 5Gi Longhorn RWX volume at `/rails/storage` for uploads, shared by web and worker. |
 | `sure/ingress.yaml` | `sure.${SECRET_DOMAIN}`, external, behind oauth2-proxy. |
 | `sure/mcp-ingress.yaml` | `sure-mcp.${SECRET_DOMAIN}/mcp`, internal only, static bearer token. |
