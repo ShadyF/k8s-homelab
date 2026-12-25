@@ -106,6 +106,27 @@ spec:
           memory: 512Mi
         limits:
           memory: 1Gi
+      # More Puma threads keep a free thread for /up while slow requests
+      # wait on account syncs. The DB pool size follows this value.
+      extraEnv:
+        RAILS_MAX_THREADS: "10"
+      # Give a busy pod more time before kubelet restarts it.
+      livenessProbe:
+        httpGet:
+          path: /up
+          port: http
+        initialDelaySeconds: 20
+        periodSeconds: 10
+        timeoutSeconds: 5
+        failureThreshold: 12
+      readinessProbe:
+        httpGet:
+          path: /up
+          port: http
+        initialDelaySeconds: 10
+        periodSeconds: 5
+        timeoutSeconds: 5
+        failureThreshold: 6
       affinity:
         # Rails boots slowly on the arm64 Pi, so prefer the amd64 nodes.
         nodeAffinity:
