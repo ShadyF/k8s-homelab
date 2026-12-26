@@ -7,8 +7,11 @@ metadata:
     app: actual-budget
 spec:
   replicas: 1
+  # Recreate, not RollingUpdate: the RWO Longhorn PVC can attach to only
+  # one node, so a surge pod deadlocks waiting for the volume while the
+  # old pod still holds it. Recreate stops the old pod first.
   strategy:
-    type: RollingUpdate
+    type: Recreate
   selector:
     matchLabels:
       app: actual-budget
