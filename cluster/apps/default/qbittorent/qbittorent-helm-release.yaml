@@ -49,7 +49,7 @@ spec:
           gluetun:
             image:
               repository: qmcgaw/gluetun
-              tag: v3.41.3
+              tag: v3.41.4
               pullPolicy: IfNotPresent
             restartPolicy: Always
             lifecycle:
