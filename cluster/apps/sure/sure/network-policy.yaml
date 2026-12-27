@@ -30,6 +30,17 @@ spec:
       ports:
         - protocol: TCP
           port: 3000
+    # The SMS parser writes transactions through Sure's API in-cluster.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: securo
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: securo-sms-parser
+      ports:
+        - protocol: TCP
+          port: 3000
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

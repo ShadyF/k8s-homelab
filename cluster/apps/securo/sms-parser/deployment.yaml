@@ -78,6 +78,9 @@ spec:
             # Securo's in-cluster MCP server; the token comes from the Securo UI.
             - name: SECURO_MCP_URL
               value: http://securo-mcp-server:8765/mcp
+            # Sure's in-cluster API; SURE_API_KEY comes from the SOPS secret.
+            - name: SURE_API_URL
+              value: http://sure.sure.svc.cluster.local
           # Tokens, LLM settings and the ntfy target come from the SOPS secret.
           envFrom:
             - secretRef:
@@ -189,6 +192,9 @@ spec:
             # Securo's in-cluster MCP server; the token comes from the Securo UI.
             - name: SECURO_MCP_URL
               value: http://securo-mcp-server:8765/mcp
+            # Sure's in-cluster API; SURE_API_KEY comes from the SOPS secret.
+            - name: SURE_API_URL
+              value: http://sure.sure.svc.cluster.local
           envFrom:
             - secretRef:
                 name: securo-sms-parser-secrets
