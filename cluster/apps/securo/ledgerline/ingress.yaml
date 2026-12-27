@@ -14,7 +14,7 @@ metadata:
 spec:
   ingressClassName: external
   rules:
-    - host: "securo-sms.${SECRET_DOMAIN}"
+    - host: "ledgerline.${SECRET_DOMAIN}"
       http:
         paths:
           - path: /
@@ -26,7 +26,7 @@ spec:
                   number: 8000
   tls:
     - hosts:
-        - "securo-sms.${SECRET_DOMAIN}"
+        - "ledgerline.${SECRET_DOMAIN}"
 ---
 # Tasker posts here from the phone; the app checks the api_key in the body.
 apiVersion: networking.k8s.io/v1
@@ -39,7 +39,7 @@ metadata:
 spec:
   ingressClassName: external
   rules:
-    - host: "securo-sms.${SECRET_DOMAIN}"
+    - host: "ledgerline.${SECRET_DOMAIN}"
       http:
         paths:
           - path: /sms-transaction
@@ -51,4 +51,4 @@ spec:
                   number: 8000
   tls:
     - hosts:
-        - "securo-sms.${SECRET_DOMAIN}"
+        - "ledgerline.${SECRET_DOMAIN}"

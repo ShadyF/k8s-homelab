@@ -71,7 +71,7 @@ spec:
             - name: LOCAL_TZ
               value: Africa/Cairo
             - name: PUBLIC_BASE_URL
-              value: "https://securo-sms.${SECRET_DOMAIN}"
+              value: "https://ledgerline.${SECRET_DOMAIN}"
             # Low reasoning effort for the OpenAI-compatible LLM provider.
             - name: LLM_OPENAI_THINKING
               value: low
@@ -185,7 +185,7 @@ spec:
             - name: LOCAL_TZ
               value: Africa/Cairo
             - name: PUBLIC_BASE_URL
-              value: "https://securo-sms.${SECRET_DOMAIN}"
+              value: "https://ledgerline.${SECRET_DOMAIN}"
             # Low reasoning effort for the OpenAI-compatible LLM provider.
             - name: LLM_OPENAI_THINKING
               value: low
