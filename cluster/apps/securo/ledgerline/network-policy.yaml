@@ -1,12 +1,12 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: securo-sms-parser-web-ingress
+  name: ledgerline-web-ingress
   namespace: securo
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: securo-sms-parser
+      app.kubernetes.io/name: ledgerline
       app.kubernetes.io/component: web
   policyTypes:
     - Ingress
@@ -28,12 +28,12 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: securo-sms-parser-worker-ingress
+  name: ledgerline-worker-ingress
   namespace: securo
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: securo-sms-parser
+      app.kubernetes.io/name: ledgerline
       app.kubernetes.io/component: worker
   # The worker serves nothing; deny all inbound traffic.
   policyTypes:
@@ -42,7 +42,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: securo-sms-parser-postgresql-ingress
+  name: ledgerline-postgresql-ingress
   namespace: securo
 spec:
   podSelector:
@@ -55,7 +55,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: securo-sms-parser
+              app.kubernetes.io/name: ledgerline
       ports:
         - protocol: TCP
           port: 5432
@@ -63,7 +63,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: securo-sms-parser-redis-ingress
+  name: ledgerline-redis-ingress
   namespace: securo
 spec:
   podSelector:
@@ -76,7 +76,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: securo-sms-parser
+              app.kubernetes.io/name: ledgerline
       ports:
         - protocol: TCP
           port: 6379

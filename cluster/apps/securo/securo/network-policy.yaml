@@ -98,7 +98,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: securo-sms-parser
+              app.kubernetes.io/name: ledgerline
       ports:
         - protocol: TCP
           port: 8765

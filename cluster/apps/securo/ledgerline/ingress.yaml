@@ -3,7 +3,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: securo-sms-parser
+  name: ledgerline
   namespace: securo
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
@@ -21,7 +21,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: securo-sms-parser
+                name: ledgerline
                 port:
                   number: 8000
   tls:
@@ -32,7 +32,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: securo-sms-parser-ingest
+  name: ledgerline-ingest
   namespace: securo
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
@@ -46,7 +46,7 @@ spec:
             pathType: Exact
             backend:
               service:
-                name: securo-sms-parser
+                name: ledgerline
                 port:
                   number: 8000
   tls:

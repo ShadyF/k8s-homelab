@@ -37,7 +37,7 @@ spec:
               kubernetes.io/metadata.name: securo
           podSelector:
             matchLabels:
-              app.kubernetes.io/name: securo-sms-parser
+              app.kubernetes.io/name: ledgerline
       ports:
         - protocol: TCP
           port: 3000

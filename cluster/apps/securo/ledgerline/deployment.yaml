@@ -1,11 +1,11 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: securo-sms-parser-web
+  name: ledgerline-web
   namespace: securo
   labels:
-    app.kubernetes.io/name: securo-sms-parser
-    app.kubernetes.io/part-of: securo-sms-parser
+    app.kubernetes.io/name: ledgerline
+    app.kubernetes.io/part-of: ledgerline
     app.kubernetes.io/component: web
 spec:
   replicas: 1
@@ -14,13 +14,13 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app.kubernetes.io/name: securo-sms-parser
+      app.kubernetes.io/name: ledgerline
       app.kubernetes.io/component: web
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: securo-sms-parser
-        app.kubernetes.io/part-of: securo-sms-parser
+        app.kubernetes.io/name: ledgerline
+        app.kubernetes.io/part-of: ledgerline
         app.kubernetes.io/component: web
     spec:
       automountServiceAccountToken: false
@@ -47,22 +47,22 @@ spec:
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
-                  name: securo-sms-parser-secrets
+                  name: ledgerline-secrets
                   key: POSTGRES_USER
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: securo-sms-parser-secrets
+                  name: ledgerline-secrets
                   key: POSTGRES_PASSWORD
             - name: POSTGRES_DB
               valueFrom:
                 secretKeyRef:
-                  name: securo-sms-parser-secrets
+                  name: ledgerline-secrets
                   key: POSTGRES_DB
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: securo-sms-parser-secrets
+                  name: ledgerline-secrets
                   key: REDIS_PASSWORD
             - name: DATABASE_URL
               value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@securo-sms-parser-postgresql:5432/$(POSTGRES_DB)
@@ -84,7 +84,7 @@ spec:
           # Tokens, LLM settings and the ntfy target come from the SOPS secret.
           envFrom:
             - secretRef:
-                name: securo-sms-parser-secrets
+                name: ledgerline-secrets
           ports:
             - name: http
               containerPort: 8000
@@ -118,23 +118,23 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: securo-sms-parser-worker
+  name: ledgerline-worker
   namespace: securo
   labels:
-    app.kubernetes.io/name: securo-sms-parser
-    app.kubernetes.io/part-of: securo-sms-parser
+    app.kubernetes.io/name: ledgerline
+    app.kubernetes.io/part-of: ledgerline
     app.kubernetes.io/component: worker
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: securo-sms-parser
+      app.kubernetes.io/name: ledgerline
       app.kubernetes.io/component: worker
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: securo-sms-parser
-        app.kubernetes.io/part-of: securo-sms-parser
+        app.kubernetes.io/name: ledgerline
+        app.kubernetes.io/part-of: ledgerline
         app.kubernetes.io/component: worker
     spec:
       automountServiceAccountToken: false
@@ -161,22 +161,22 @@ spec:
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
-                  name: securo-sms-parser-secrets
+                  name: ledgerline-secrets
                   key: POSTGRES_USER
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: securo-sms-parser-secrets
+                  name: ledgerline-secrets
                   key: POSTGRES_PASSWORD
             - name: POSTGRES_DB
               valueFrom:
                 secretKeyRef:
-                  name: securo-sms-parser-secrets
+                  name: ledgerline-secrets
                   key: POSTGRES_DB
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: securo-sms-parser-secrets
+                  name: ledgerline-secrets
                   key: REDIS_PASSWORD
             - name: DATABASE_URL
               value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@securo-sms-parser-postgresql:5432/$(POSTGRES_DB)
@@ -197,7 +197,7 @@ spec:
               value: http://sure.sure.svc.cluster.local
           envFrom:
             - secretRef:
-                name: securo-sms-parser-secrets
+                name: ledgerline-secrets
           resources:
             requests:
               cpu: 25m

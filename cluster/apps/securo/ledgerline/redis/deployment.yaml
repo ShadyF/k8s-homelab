@@ -52,7 +52,7 @@ spec:
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: securo-sms-parser-secrets
+                  name: ledgerline-secrets
                   key: REDIS_PASSWORD
           args:
             - redis-server
