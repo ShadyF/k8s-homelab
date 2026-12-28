@@ -151,9 +151,9 @@ spec:
       resources:
         requests:
           cpu: 100m
-          memory: 512Mi
-        limits:
           memory: 1Gi
+        limits:
+          memory: 2Gi
       affinity:
         # Rails boots slowly on the arm64 Pi, so prefer the amd64 nodes.
         nodeAffinity:
