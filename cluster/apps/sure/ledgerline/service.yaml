@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: ledgerline
-  namespace: securo
+  namespace: sure
   labels:
     app.kubernetes.io/name: ledgerline
     app.kubernetes.io/part-of: ledgerline

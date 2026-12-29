@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ledgerline-web
-  namespace: securo
+  namespace: sure
   labels:
     app.kubernetes.io/name: ledgerline
     app.kubernetes.io/part-of: ledgerline
@@ -75,9 +75,6 @@ spec:
             # Low reasoning effort for the OpenAI-compatible LLM provider.
             - name: LLM_OPENAI_THINKING
               value: low
-            # Securo's in-cluster MCP server; the token comes from the Securo UI.
-            - name: SECURO_MCP_URL
-              value: http://securo-mcp-server:8765/mcp
             # Sure's in-cluster API; SURE_API_KEY comes from the SOPS secret.
             - name: SURE_API_URL
               value: http://sure.sure.svc.cluster.local
@@ -119,7 +116,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ledgerline-worker
-  namespace: securo
+  namespace: sure
   labels:
     app.kubernetes.io/name: ledgerline
     app.kubernetes.io/part-of: ledgerline
@@ -189,9 +186,6 @@ spec:
             # Low reasoning effort for the OpenAI-compatible LLM provider.
             - name: LLM_OPENAI_THINKING
               value: low
-            # Securo's in-cluster MCP server; the token comes from the Securo UI.
-            - name: SECURO_MCP_URL
-              value: http://securo-mcp-server:8765/mcp
             # Sure's in-cluster API; SURE_API_KEY comes from the SOPS secret.
             - name: SURE_API_URL
               value: http://sure.sure.svc.cluster.local

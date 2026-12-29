@@ -32,10 +32,7 @@ spec:
           port: 3000
     # The SMS parser writes transactions through Sure's API in-cluster.
     - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: securo
-          podSelector:
+        - podSelector:
             matchLabels:
               app.kubernetes.io/name: ledgerline
       ports:

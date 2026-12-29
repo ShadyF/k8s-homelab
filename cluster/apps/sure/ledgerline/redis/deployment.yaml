@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: securo-sms-parser-redis
-  namespace: securo
+  namespace: sure
   labels:
     app.kubernetes.io/name: securo-sms-parser-redis
     app.kubernetes.io/part-of: securo-sms-parser

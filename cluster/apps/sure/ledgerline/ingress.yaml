@@ -4,7 +4,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: ledgerline
-  namespace: securo
+  namespace: sure
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/auth-url: "http://oauth2-proxy.networking.svc.cluster.local/oauth2/auth"
@@ -33,7 +33,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: ledgerline-ingest
-  namespace: securo
+  namespace: sure
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
 spec:

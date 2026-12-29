@@ -2,7 +2,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: ledgerline-web-ingress
-  namespace: securo
+  namespace: sure
 spec:
   podSelector:
     matchLabels:
@@ -29,7 +29,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: ledgerline-worker-ingress
-  namespace: securo
+  namespace: sure
 spec:
   podSelector:
     matchLabels:
@@ -43,7 +43,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: ledgerline-postgresql-ingress
-  namespace: securo
+  namespace: sure
 spec:
   podSelector:
     matchLabels:
@@ -64,7 +64,7 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: ledgerline-redis-ingress
-  namespace: securo
+  namespace: sure
 spec:
   podSelector:
     matchLabels:

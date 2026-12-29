@@ -1,26 +1,26 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: securo-postgresql
-  namespace: securo
+  name: securo-sms-parser-postgresql
+  namespace: sure
   labels:
-    app.kubernetes.io/name: securo-postgresql
-    app.kubernetes.io/part-of: securo
-    securo.homelab/component: database
+    app.kubernetes.io/name: securo-sms-parser-postgresql
+    app.kubernetes.io/part-of: securo-sms-parser
+    sms-parser.homelab/component: database
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app.kubernetes.io/name: securo-postgresql
-      securo.homelab/component: database
+      app.kubernetes.io/name: securo-sms-parser-postgresql
+      sms-parser.homelab/component: database
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: securo-postgresql
-        app.kubernetes.io/part-of: securo
-        securo.homelab/component: database
+        app.kubernetes.io/name: securo-sms-parser-postgresql
+        app.kubernetes.io/part-of: securo-sms-parser
+        sms-parser.homelab/component: database
     spec:
       # PostgreSQL does not need the Kubernetes service-account token.
       automountServiceAccountToken: false
@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: postgresql
-          image: docker.io/pgvector/pgvector:1.0.0-pg16-bookworm
+          image: docker.io/library/postgres:19.0-bookworm
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -49,20 +49,20 @@ spec:
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
-                  name: securo-postgresql-secrets
+                  name: ledgerline-secrets
                   key: POSTGRES_USER
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: securo-postgresql-secrets
+                  name: ledgerline-secrets
                   key: POSTGRES_PASSWORD
             - name: POSTGRES_DB
               valueFrom:
                 secretKeyRef:
-                  name: securo-postgresql-secrets
+                  name: ledgerline-secrets
                   key: POSTGRES_DB
             - name: PGDATA
-              value: /var/lib/postgresql/data/pgdata
+              value: /var/lib/postgresql/data/pg19
           ports:
             - name: postgres
               containerPort: 5432
@@ -115,4 +115,4 @@ spec:
       volumes:
         - name: database
           persistentVolumeClaim:
-            claimName: securo-postgresql-data
+            claimName: securo-sms-parser-postgresql-data
