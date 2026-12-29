@@ -1,11 +1,11 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: securo-sms-parser-postgresql
+  name: ledgerline-postgresql
   namespace: sure
   labels:
-    app.kubernetes.io/name: securo-sms-parser-postgresql
-    app.kubernetes.io/part-of: securo-sms-parser
+    app.kubernetes.io/name: ledgerline-postgresql
+    app.kubernetes.io/part-of: ledgerline
     sms-parser.homelab/component: database
 spec:
   replicas: 1
@@ -13,13 +13,13 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app.kubernetes.io/name: securo-sms-parser-postgresql
+      app.kubernetes.io/name: ledgerline-postgresql
       sms-parser.homelab/component: database
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: securo-sms-parser-postgresql
-        app.kubernetes.io/part-of: securo-sms-parser
+        app.kubernetes.io/name: ledgerline-postgresql
+        app.kubernetes.io/part-of: ledgerline
         sms-parser.homelab/component: database
     spec:
       # PostgreSQL does not need the Kubernetes service-account token.
@@ -115,4 +115,4 @@ spec:
       volumes:
         - name: database
           persistentVolumeClaim:
-            claimName: securo-sms-parser-postgresql-data
+            claimName: ledgerline-postgresql-data

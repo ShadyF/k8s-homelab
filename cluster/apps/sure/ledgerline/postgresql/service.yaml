@@ -1,16 +1,16 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: securo-sms-parser-postgresql
+  name: ledgerline-postgresql
   namespace: sure
   labels:
-    app.kubernetes.io/name: securo-sms-parser-postgresql
-    app.kubernetes.io/part-of: securo-sms-parser
+    app.kubernetes.io/name: ledgerline-postgresql
+    app.kubernetes.io/part-of: ledgerline
     sms-parser.homelab/component: database
 spec:
   type: ClusterIP
   selector:
-    app.kubernetes.io/name: securo-sms-parser-postgresql
+    app.kubernetes.io/name: ledgerline-postgresql
     sms-parser.homelab/component: database
   ports:
     - name: postgres

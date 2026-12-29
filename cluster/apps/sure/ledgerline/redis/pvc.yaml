@@ -1,13 +1,16 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: securo-sms-parser-redis-data
+  name: ledgerline-redis-data
   namespace: sure
   labels:
-    app.kubernetes.io/name: securo-sms-parser-redis
-    app.kubernetes.io/part-of: securo-sms-parser
+    app.kubernetes.io/name: ledgerline-redis
+    app.kubernetes.io/part-of: ledgerline
     sms-parser.homelab/component: cache
 spec:
+  # Pre-bind to the original detached volume (released when the securo
+  # namespace was pruned) so Redis state survives the rename.
+  volumeName: pvc-89dac4af-7c94-462a-a53a-9b7c6b08940
   accessModes:
     - ReadWriteOnce
   resources:

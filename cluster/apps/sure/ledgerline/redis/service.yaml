@@ -1,16 +1,16 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: securo-sms-parser-redis
+  name: ledgerline-redis
   namespace: sure
   labels:
-    app.kubernetes.io/name: securo-sms-parser-redis
-    app.kubernetes.io/part-of: securo-sms-parser
+    app.kubernetes.io/name: ledgerline-redis
+    app.kubernetes.io/part-of: ledgerline
     sms-parser.homelab/component: cache
 spec:
   type: ClusterIP
   selector:
-    app.kubernetes.io/name: securo-sms-parser-redis
+    app.kubernetes.io/name: ledgerline-redis
     sms-parser.homelab/component: cache
   ports:
     - name: redis

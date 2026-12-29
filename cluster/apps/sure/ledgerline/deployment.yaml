@@ -65,9 +65,9 @@ spec:
                   name: ledgerline-secrets
                   key: REDIS_PASSWORD
             - name: DATABASE_URL
-              value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@securo-sms-parser-postgresql:5432/$(POSTGRES_DB)
+              value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@ledgerline-postgresql:5432/$(POSTGRES_DB)
             - name: REDIS_URL
-              value: redis://:$(REDIS_PASSWORD)@securo-sms-parser-redis:6379/0
+              value: redis://:$(REDIS_PASSWORD)@ledgerline-redis:6379/0
             - name: LOCAL_TZ
               value: Africa/Cairo
             - name: PUBLIC_BASE_URL
@@ -176,9 +176,9 @@ spec:
                   name: ledgerline-secrets
                   key: REDIS_PASSWORD
             - name: DATABASE_URL
-              value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@securo-sms-parser-postgresql:5432/$(POSTGRES_DB)
+              value: postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@ledgerline-postgresql:5432/$(POSTGRES_DB)
             - name: REDIS_URL
-              value: redis://:$(REDIS_PASSWORD)@securo-sms-parser-redis:6379/0
+              value: redis://:$(REDIS_PASSWORD)@ledgerline-redis:6379/0
             - name: LOCAL_TZ
               value: Africa/Cairo
             - name: PUBLIC_BASE_URL
