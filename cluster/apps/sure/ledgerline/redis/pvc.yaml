@@ -8,9 +8,8 @@ metadata:
     app.kubernetes.io/part-of: ledgerline
     sms-parser.homelab/component: cache
 spec:
-  # Pre-bind to the original detached volume (released when the securo
-  # namespace was pruned) so Redis state survives the rename.
-  volumeName: pvc-89dac4af-7c94-462a-a53a-9b7c6b08940
+  # The original volume was deleted with the securo namespace prune;
+  # provision a fresh one. Redis is a cache/queue, Postgres holds the data.
   accessModes:
     - ReadWriteOnce
   resources:
