@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: sure
-      version: 2026.12.9
+      version: 2026.12.31
       interval: 15m
       sourceRef:
         kind: HelmRepository
