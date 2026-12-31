@@ -9,7 +9,7 @@
 | `sure/sure-helm-release.yaml` | Chart `sure` (stable channel), web, worker, migration job and chart-managed Redis (`redisSimple`). |
 | `sure/secrets.enc.yaml` | `sure-secrets`: `SECRET_KEY_BASE`, `ACTIVE_RECORD_ENCRYPTION_*`, `DATABASE_URL`, `redis-password`, `MCP_API_TOKEN`, `OPENAI_ACCESS_TOKEN` (same key as speakr's `BASALT_API_KEY`). |
 | `sure/uploads-pvc.yaml` | 5Gi Longhorn RWX volume at `/rails/storage` for uploads, shared by web and worker. |
-| `sure/ingress.yaml` | `sure.${SECRET_DOMAIN}`, external, behind oauth2-proxy. |
+| `sure/ingress.yaml` | `sure.${SECRET_DOMAIN}`, external, no oauth2-proxy. Sure's own login with 2FA protects it. |
 | `sure/mcp-ingress.yaml` | `sure-mcp.${SECRET_DOMAIN}/mcp`, internal only, static bearer token. |
 | `sure/network-policy.yaml` | Ingress limits for web, worker, Postgres and Redis. |
 | `postgresql/` | Plain Postgres 16 with pgvector on a 10Gi Longhorn volume. |
@@ -20,7 +20,7 @@ The chart's CloudNativePG and OT redis-operator subcharts are off.
 
 - Back up `sure-secrets` outside the cluster. Without the `ACTIVE_RECORD_ENCRYPTION_*` keys, the encrypted columns cannot be read.
 - Do not change `SECRET_KEY_BASE` or the encryption keys on a running instance.
-- All paths, including `/api`, sit behind oauth2-proxy. The Sure mobile app and API keys do not work from outside.
+- `sure.${SECRET_DOMAIN}` has no oauth2-proxy, so the Sure mobile app can reach `/api/v1`. The app cannot do the oauth2-proxy browser login. Keep 2FA on for every user and keep signups closed. API keys skip 2FA, so create only the keys you need.
 - Longhorn job `midnight-backups` backs up all volumes daily. The Postgres snapshot is crash-consistent only.
 
 ## First start
