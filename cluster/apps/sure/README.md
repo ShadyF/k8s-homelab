@@ -30,7 +30,11 @@ The chart's CloudNativePG and OT redis-operator subcharts are off.
 
 ## AI
 
-Sure uses the local OpenAI-compatible endpoint `http://192.168.1.195:8080/v1` with model `glimmer-1.5-30b`. Embeddings and document search are not set up yet. Postgres already ships the `vector` extension for them.
+Sure uses the local OpenAI-compatible endpoint `http://192.168.1.195:8080/v1` with model `glimmer-1.5-30b`.
+
+Document search uses pgvector in the Sure Postgres. The `qwen3-embedding` server in the `default` namespace creates the embeddings (`qwen3-embedding-0.6b`, 1024 dimensions). Do not change the embedding model without rebuilding the index; see the Sure AI docs.
+
+`AI_HEALTH_PROBE_TIMEOUT` is `60`. The 5-second default is too short for the reasoning model, so the System health checks fail with a timeout.
 
 ## Upgrades
 

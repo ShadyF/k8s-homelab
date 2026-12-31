@@ -52,6 +52,15 @@ spec:
         LLM_PROVIDER: openai
         OPENAI_URI_BASE: http://192.168.1.195:8080/v1
         OPENAI_MODEL: glimmer-1.5-30b
+        # The reasoning model and llama-swap cold starts outlast the 5s default,
+        # so the System health live checks time out without this.
+        AI_HEALTH_PROBE_TIMEOUT: "60"
+        # Document search: store chunks in the local pgvector Postgres and embed
+        # them with the in-cluster Qwen3 embedding server (1024 dimensions).
+        VECTOR_STORE_PROVIDER: pgvector
+        EMBEDDING_URI_BASE: http://qwen3-embedding.default.svc.cluster.local:8080/v1
+        EMBEDDING_MODEL: qwen3-embedding-0.6b
+        EMBEDDING_DIMENSIONS: "1024"
         # Static-token MCP access for agents on the internal ingress.
         MCP_USER_EMAIL: "${SECRET_EMAIL}"
       # The Postgres database lives outside the chart, so pass its URL and
