@@ -278,6 +278,22 @@
       separateMinorPatch: false,
     },
     {
+      description: [
+        'Group Sure Helm chart and image updates; the chart version and image tag must match',
+      ],
+      matchDatasources: [
+        'helm',
+        'docker',
+      ],
+      matchPackageNames: [
+        'sure',
+        'ghcr.io/we-promise/sure',
+      ],
+      groupName: 'Sure chart and image',
+      groupSlug: 'sure',
+      separateMinorPatch: false,
+    },
+    {
       matchDatasources: [
         'docker',
       ],
