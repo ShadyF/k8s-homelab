@@ -5,6 +5,8 @@ metadata:
   namespace: monitoring
 spec:
   interval: 5m
+  # Allow time for crash-loop backoff plus memberlist join before Helm rolls back.
+  timeout: 15m
   chart:
     spec:
       # renovate: registryUrl=https://grafana-community.github.io/helm-charts
