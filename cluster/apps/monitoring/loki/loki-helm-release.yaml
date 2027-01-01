@@ -37,6 +37,10 @@ spec:
       enabled: false
     singleBinary:
       replicas: 1
+    # A single pod must find itself in memberlist DNS before it is Ready, or startup deadlocks.
+    memberlist:
+      service:
+        publishNotReadyAddresses: true
     #      affinity: |
     #        nodeAffinity:
     #          preferredDuringSchedulingIgnoredDuringExecution:
